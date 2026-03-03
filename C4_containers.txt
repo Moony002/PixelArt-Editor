@@ -1,0 +1,56 @@
+C4 Containers Diagram - PixelArt Application
+
+System: PixelArt (Qt Desktop Application)
+Container scope: runtime and related supporting containers needed to run, build, and develop the system.
+
+1) Container: PixelArt (Desktop Application)
+   - Responsibility: Primary user-facing executable. Hosts UI (MainWindow), drawing surface (PixelCanvas), color palette, layer management, animation timeline, and export features.
+   - Technology: C++ (Qt 5/6), compiled native binary (monolithic). UI created with Qt Designer (.ui -> ui_mainwindow.h).
+   - Key internal components: MainWindow, PixelCanvas, ColorPalette, Layer, AnimationTimeline, GifExporter, Workspace dialogs.
+   - Runtime interactions: Receives user input via OS windowing/input APIs (through Qt), reads/writes files to local file system (projects, exported GIFs), depends on Qt libraries at runtime.
+   - Deployment: Single desktop binary installed or run on target OS (Linux in this workspace).
+
+2) Container: Build Toolchain (Developer Container)
+   - Responsibility: Compiles source code, runs moc/uic steps, links binary, and produces build artifacts in `build/`.
+   - Technology: qmake, make, gcc/clang, Qt moc/uic, Qt Designer for `.ui` editing.
+   - Artifacts: `PixelArt` executable, generated `moc_*.cpp`, `ui_mainwindow.h`, and build folder.
+   - Runtime interactions: Consumes source files, writes compiled objects and executable to disk.
+
+3) Container: Qt Framework (External Library)
+   - Responsibility: Provides GUI widgets, event loop, signals/slots, painting, and platform abstraction.
+   - Technology: Qt libraries (widgets, core, gui, network if used).
+   - Interaction: Linked dynamically or statically into the `PixelArt` binary; provides APIs used by all UI and core classes.
+
+4) Container: File System (Local Storage)
+   - Responsibility: Persists project files, exported GIFs, workspace settings, and temporary build artifacts.
+   - Technology: OS file APIs accessed via Qt (QFile, QSettings if used).
+   - Data: Canvas images, layer data (saved project formats), exported GIFs, user settings.
+
+5) Container: OS / Windowing & Input (Platform)
+   - Responsibility: Provides low-level input events, window management, clipboard, and native dialogs; abstracted by Qt.
+   - Technology: X11/Wayland on Linux, Win32 on Windows, Cocoa on macOS.
+
+6) Container: Development Host / Source Repository (External System)
+   - Responsibility: Hosts source code and version control (e.g., Git), may host CI/build pipelines.
+   - Technology: Git repo, CI server (optional).
+   - Interaction: Developers pull/push source; CI invokes Build Toolchain.
+
+7) Container: Optional External Services
+   - Update/Telemetry Service: Not present in current codebase. If added, would be a separate networked container (HTTP API) for updates or crash reports.
+
+Container-to-Container Communication
+- PixelArt ↔ File System: Read/write project files, export GIFs (local I/O via Qt).
+- PixelArt ↔ Qt Framework: In-process API calls for UI, events, and painting.
+- Build Toolchain ↔ Source Repository: Pull source, perform builds in CI.
+- PixelArt ↔ OS: Input events, windowing, native dialogs.
+
+Deployment Notes
+- Single runtime container: `PixelArt` executable.
+- All other containers are development/build-time or platform/runtime dependencies (Qt, OS, File System).
+
+Operational Concerns
+- Backup and file corruption: rely on OS/filesystem for atomic writes or implement temp/rename save.
+- Cross-platform: Qt provides portability; ensure builds for each target OS.
+- Resource limits: Desktop app scales with local machine resources; no server-side scaling needed.
+
+This container-level description is intended to be used directly to draw a C4 Containers diagram showing the PixelArt application, its runtime dependencies (Qt, OS, file system), and supporting developer/build containers (Build Toolchain, Source Repo, CI).

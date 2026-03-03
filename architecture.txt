@@ -1,0 +1,35 @@
+This application is a Qt-based desktop pixel art editor implemented in C++.
+
+Core components:
+
+• **MainWindow** (`mainwindow.*`, `ui_mainwindow.h`)
+  - Entry point for the UI. Hosts the canvas, palette, layers, timeline, and menus.
+
+• **PixelCanvas** (`pixelcanvas.*`)
+  - Central drawing area where the user paints pixels. Likely handles mouse events and image data.
+
+• **ColorPalette** (`colorpalette.*`)
+  - Provides a swatch grid or picker for selecting drawing colors.
+
+• **Layer** (`layer.*`)
+  - Represents a single image layer. Layers are composited in the canvas.
+
+• **AnimationTimeline** (`animationtimeline.*`)
+  - UI component for managing frames/animations. Probably lets users add, remove, or reorder frames.
+
+• **GifExporter** (`gifexporter.*`)
+  - Handles exporting the current animation or canvas as an animated GIF.
+
+• **WorkspaceSelectionDialog** and **WorkspaceSettingsDialog**
+  - Dialogs for selecting or configuring the working directory/project settings.
+
+Build system:
+
+• Uses Qt's qmake (`PixelArt.pro`) and a simple `Makefile`.
+• Generated moc files for Qt's signal/slot mechanism appear in `build/`.
+
+Additional notes:
+
+The UI is defined in Qt Designer (`mainwindow.ui`) and compiled into `ui_mainwindow.h`. The application follows a typical Model-View-Controller pattern with the data (canvas, layers) separated from the view (widgets). Dialogs and exporters encapsulate auxiliary functionality.
+
+Overall, the architecture is modular, with each feature encapsulated in its own class and header, making it straightforward to extend or modify individual components.

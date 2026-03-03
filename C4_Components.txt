@@ -1,0 +1,125 @@
+C4 Components Diagram - PixelArt Application
+
+This describes the C3 (Component) level of the C4 model for the PixelArt desktop application.
+
+System Boundary: PixelArt Application (Qt Desktop Container)
+
+==================================================
+CORE COMPONENTS
+==================================================
+
+1. **MainWindow Component**
+   Responsibility: Application window orchestration & menu management
+   Key Files: mainwindow.h, mainwindow.cpp, ui_mainwindow.h, mainwindow.ui
+   Interfaces:
+     - Hosts and coordinates all child widgets
+     - Manages application menus and toolbars
+     - Handles window events
+   Dependencies: PixelCanvas, ColorPalette, Layer, AnimationTimeline
+
+2. **PixelCanvas Component**
+   Responsibility: Pixel drawing and rendering
+   Key Files: pixelcanvas.h, pixelcanvas.cpp
+   Interfaces:
+     - Receives mouse input (draw, erase, select colors)
+     - Renders pixel data to screen
+     - Manages undo/redo for drawing operations
+   Dependencies: Layer, ColorPalette
+   Interacts with: MainWindow (display), Layer (pixel storage)
+
+3. **ColorPalette Component**
+   Responsibility: Color selection and management
+   Key Files: colorpalette.h, colorpalette.cpp
+   Interfaces:
+     - Displays available colors
+     - Provides color picker UI
+     - Broadcasts selected color changes
+   Dependencies: None
+   Interacts with: PixelCanvas (supplies current color)
+
+4. **Layer Component**
+   Responsibility: Layer data structure and management
+   Key Files: layer.h, layer.cpp
+   Interfaces:
+     - Provides pixel storage and access methods
+     - Supports layer properties (visibility, opacity, blend mode)
+     - Handles layer composition
+   Dependencies: None
+   Interacts with: PixelCanvas (renders), AnimationTimeline (stores frames)
+
+5. **AnimationTimeline Component**
+   Responsibility: Frame and animation management
+   Key Files: animationtimeline.h, animationtimeline.cpp
+   Interfaces:
+     - Manages frame list/sequence
+     - Controls playback and frame navigation
+     - Allows frame duration/timing configuration
+   Dependencies: Layer
+   Interacts with: PixelCanvas (displays current frame), GifExporter (exports animation)
+
+6. **GifExporter Component**
+   Responsibility: Animation export functionality
+   Key Files: gifexporter.h, gifexporter.cpp
+   Interfaces:
+     - Exports frame sequence to animated GIF
+     - Configures timing and compression
+     - Handles file I/O
+   Dependencies: Layer, AnimationTimeline
+   Interacts with: File system (writes GIF files)
+
+7. **WorkspaceSelectionDialog Component**
+   Responsibility: Project/workspace selection UI
+   Key Files: workspaceselectiondialog.h, workspaceselectiondialog.cpp
+   Interfaces:
+     - File browser for selecting working directory
+     - Returns selected path to MainWindow
+   Dependencies: None
+   Interacts with: MainWindow (modal dialog), File system
+
+8. **WorkspaceSettingsDialog Component**
+   Responsibility: Workspace configuration UI
+   Key Files: workspacesettingsdialog.h, workspacesettingsdialog.cpp
+   Interfaces:
+     - Configuration form for workspace settings
+     - Persists settings
+   Dependencies: None
+   Interacts with: MainWindow (modal dialog)
+
+==================================================
+COMPONENT INTERACTIONS
+==================================================
+
+User Input Flow:
+  MainWindow (receives event) → PixelCanvas (mouse event) → Layer (modify pixels)
+                        ↓
+                   ColorPalette (query color)
+
+Animation & Export Flow:
+  AnimationTimeline (frame sequence) → GifExporter (export) → File system
+
+Configuration Flow:
+  MainWindow → WorkspaceSelectionDialog / WorkspaceSettingsDialog → Settings storage
+
+==================================================
+DATA FLOW
+==================================================
+
+• Pixel data flows: Layer ↔ PixelCanvas
+• Color selection: ColorPalette → PixelCanvas
+• Frame data: Layer → AnimationTimeline → GifExporter
+• Settings: Dialogs → MainWindow configuration
+
+==================================================
+EXTERNAL DEPENDENCIES
+==================================================
+
+• Qt Framework (UI, events, signals/slots)
+• File system (GIF export, settings persistence)
+• Operating system (window management, input handling)
+
+==================================================
+DEPLOYMENT UNITS
+==================================================
+
+All components are compiled into a single monolithic binary executable: `PixelArt`
+Built via Qt's qmake and Makefile automation.

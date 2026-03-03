@@ -1,0 +1,356 @@
+UML CLASS DIAGRAM - PixelArt Application
+
+This document describes all classes needed for a complete UML class diagram.
+
+==================================================
+CLASS DEFINITIONS
+==================================================
+
+1. CLASS: MainWindow
+   Inherits: QMainWindow (Qt Framework)
+   
+   Attributes (Private):
+   - ui: Ui::MainWindow* [UI definition pointer]
+   - m_canvas: PixelCanvas* [drawing canvas]
+   - m_colorPalette: ColorPalette* [color selector]
+   - m_timeline: AnimationTimeline* [animation frames]
+   - m_layerList: QListWidget* [layer display]
+   - m_colorButton: QPushButton* [color button]
+   - m_playTimer: QTimer* [animation playback timer]
+   - m_playFrameIndex: int [current playback frame]
+   - m_isPlaying: bool [animation playing state]
+   - m_isAnimation: bool [workspace type]
+   - m_fps: int [frames per second]
+   - m_canvasWidth: int [canvas width]
+   - m_canvasHeight: int [canvas height]
+   - m_backgroundColor: QColor [background color]
+   - m_workspaceType: WorkspaceSelectionDialog::WorkspaceType
+   
+   Public Methods:
+   + MainWindow(parent: QWidget* = nullptr)
+   + ~MainWindow()
+   
+   Private Slots (Qt Signal Handlers):
+   - onColorSelected(index: int, color: QColor)
+   - onTransparentSelected()
+   - onPencilToolClicked()
+   - onEraserToolClicked()
+   - onFillBucketToolClicked()
+   - onClearCanvasClicked()
+   - onShowGridToggled(checked: bool)
+   - onZoomInClicked()
+   - onZoomOutClicked()
+   - onResetZoomClicked()
+   - onSaveClicked()
+   - onLoadClicked()
+   - onNewWorkspaceClicked()
+   - onAddLayerClicked()
+   - onRemoveLayerClicked()
+   - onLayerSelectionChanged()
+   - onFrameSelected(index: int)
+   - displayFrame(index: int)
+   - onAddFrameClicked()
+   - onRemoveFrameClicked()
+   - onPlayAnimationClicked()
+   - onSettingsClicked()
+   
+   Private Methods:
+   - setupUI()
+   - initializeWorkspace()
+   - updateLayerList()
+   - updateCanvasFromFrame()
+   - saveCurrentFrame()
+
+---
+
+2. CLASS: PixelCanvas
+   Inherits: QWidget (Qt Framework)
+   
+   Enums:
+   - Tool: {Pencil, Eraser, FillBucket}
+   
+   Attributes (Private):
+   - m_layers: QVector<Layer*> [collection of layers]
+   - m_activeLayerIndex: int [selected layer]
+   - m_pixelSize: int [pixel render size]
+   - m_canvasWidth: int [canvas width in pixels]
+   - m_canvasHeight: int [canvas height in pixels]
+   - m_currentColor: QColor [drawing color]
+   - m_backgroundColor: QColor [background color]
+   - m_currentTool: Tool [active tool]
+   - m_showGrid: bool [grid visibility]
+   - m_isDrawing: bool [drawing state]
+   - m_lastPixel: QPoint [last drawn pixel]
+   - m_zoomFactor: double [zoom level]
+   - m_useTransparent: bool [transparency mode]
+   
+   Public Methods:
+   + PixelCanvas(parent: QWidget* = nullptr)
+   + ~PixelCanvas()
+   + setCanvasSize(width: int, height: int)
+   + setPixelSize(size: int)
+   + setCurrentColor(color: QColor)
+   + setTransparentMode(transparent: bool)
+   + setCurrentTool(tool: Tool)
+   + setShowGrid(show: bool)
+   + setBackgroundColor(color: QColor)
+   + clearCanvas()
+   + addLayer(name: QString = "Layer")
+   + removeLayer(index: int)
+   + setActiveLayer(index: int)
+   + getActiveLayerIndex(): int
+   + getLayerCount(): int
+   + getLayer(index: int): Layer*
+   + getCompositeImage(): QImage
+   + getImage(): QImage
+   + setImage(image: QImage)
+   + zoomIn()
+   + zoomOut()
+   + resetZoom()
+   
+   Protected Methods (Qt Event Handlers):
+   # paintEvent(event: QPaintEvent*)
+   # mousePressEvent(event: QMouseEvent*)
+   # mouseMoveEvent(event: QMouseEvent*)
+   # mouseReleaseEvent(event: QMouseEvent*)
+   
+   Private Methods:
+   - pixelFromPoint(point: QPoint): QPoint
+   - drawPixel(x: int, y: int)
+   - fillArea(x: int, y: int, targetColor: QColor, fillColor: QColor)
+   - renderComposite(): QImage
+   
+   Signals (Qt):
+   ~ pixelChanged()
+   ~ layerChanged()
+
+---
+
+3. CLASS: Layer
+   Inherits: None (Pure data model)
+   
+   Attributes (Private):
+   - m_image: QImage [pixel data storage]
+   - m_name: QString [layer name]
+   - m_visible: bool [visibility flag]
+   - m_opacity: float [opacity value 0.0-1.0]
+   
+   Public Methods:
+   + Layer(width: int, height: int, name: QString = "Layer")
+   + Layer(image: QImage, name: QString = "Layer")
+   + getImage(): QImage
+   + setImage(image: QImage)
+   + getName(): QString
+   + setName(name: QString)
+   + isVisible(): bool
+   + setVisible(visible: bool)
+   + getOpacity(): float
+   + setOpacity(opacity: float)
+   + resize(width: int, height: int)
+
+---
+
+4. CLASS: ColorPalette
+   Inherits: QWidget (Qt Framework)
+   
+   Attributes (Private):
+   - m_palette: QVector<QColor> [256 color palette]
+   - m_selectedIndex: int [currently selected color index]
+   - m_colorsPerRow: int [palette layout rows]
+   - m_colorSize: int [size of color swatch]
+   - m_showTransparent: bool [transparency swatch flag]
+   
+   Public Methods:
+   + ColorPalette(parent: QWidget* = nullptr)
+   + initializeDefaultPalette()
+   + setCustomPalette(colors: QVector<QColor>)
+   + getPalette(): QVector<QColor>
+   + getColor(index: int): QColor
+   + getColorIndex(color: QColor): int
+   + setSelectedIndex(index: int)
+   + getSelectedIndex(): int
+   + isTransparentSelected(): bool
+   
+   Protected Methods (Qt Event Handlers):
+   # paintEvent(event: QPaintEvent*)
+   # mousePressEvent(event: QMouseEvent*)
+   # sizeHint(): QSize
+   
+   Private Methods:
+   - createDefaultPalette()
+   - indexToPosition(index: int): QPoint
+   - positionToIndex(pos: QPoint): int
+   
+   Signals (Qt):
+   ~ colorSelected(index: int, color: QColor)
+   ~ transparentSelected()
+
+---
+
+5. CLASS: AnimationTimeline
+   Inherits: QWidget (Qt Framework)
+   
+   Attributes (Private):
+   - m_frames: QVector<QImage> [frame storage]
+   - m_currentFrame: int [selected frame index]
+   - m_frameThumbnailSize: int [thumbnail display size]
+   - m_thumbnails: QVector<QImage> [frame previews]
+   
+   Public Methods:
+   + AnimationTimeline(parent: QWidget* = nullptr)
+   + addFrame(image: QImage)
+   + removeFrame(index: int)
+   + setFrame(index: int, image: QImage)
+   + getFrame(index: int): QImage
+   + getFrameCount(): int
+   + setCurrentFrame(index: int)
+   + getCurrentFrame(): int
+   + clear()
+   
+   Protected Methods (Qt Event Handlers):
+   # paintEvent(event: QPaintEvent*)
+   # mousePressEvent(event: QMouseEvent*)
+   
+   Signals (Qt):
+   ~ frameSelected(index: int)
+   ~ frameAdded()
+   ~ frameRemoved(index: int)
+
+---
+
+6. CLASS: GifExporter
+   Inherits: None (Utility class)
+   
+   Public Methods (All static):
+   + exportGif(fileName: QString, frames: QVector<QImage>, fps: int, 
+               backgroundColor: QColor = Qt::white): bool
+   
+   Private Methods (All static):
+   - calculateDelay(fps: int): int
+
+---
+
+7. CLASS: WorkspaceSelectionDialog
+   Inherits: QDialog (Qt Framework)
+   
+   Enums:
+   - WorkspaceType: {StaticImage, Animation}
+   
+   Attributes (Private):
+   - m_selectedWorkspace: WorkspaceType [selected type]
+   - m_staticImageBtn: QPushButton* [static image button]
+   - m_animationBtn: QPushButton* [animation button]
+   
+   Public Methods:
+   + WorkspaceSelectionDialog(parent: QWidget* = nullptr)
+   + getSelectedWorkspace(): WorkspaceType
+   
+   Private Slots (Qt Signal Handlers):
+   - onStaticImageClicked()
+   - onAnimationClicked()
+
+---
+
+8. CLASS: WorkspaceSettingsDialog
+   Inherits: QDialog (Qt Framework)
+   
+   Attributes (Private):
+   - m_widthSpinBox: QSpinBox* [canvas width input]
+   - m_heightSpinBox: QSpinBox* [canvas height input]
+   - m_bgColorButton: QPushButton* [background color picker]
+   - m_backgroundColor: QColor [selected background color]
+   - m_fpsSpinBox: QSpinBox* [FPS input (animation only)]
+   - m_isAnimation: bool [workspace type]
+   
+   Public Methods:
+   + WorkspaceSettingsDialog(isAnimation: bool, parent: QWidget* = nullptr)
+   + getWidth(): int
+   + getHeight(): int
+   + getBackgroundColor(): QColor
+   + getFPS(): int
+
+==================================================
+CLASS RELATIONSHIPS
+==================================================
+
+COMPOSITION (Strong Ownership):
+→ MainWindow composes PixelCanvas
+→ MainWindow composes ColorPalette
+→ MainWindow composes AnimationTimeline
+→ MainWindow references QListWidget
+→ PixelCanvas composes QVector<Layer>
+→ AnimationTimeline composes QVector<QImage> (frames)
+
+AGGREGATION (Shared/Weak Ownership):
+→ PixelCanvas uses Layer
+→ MainWindow uses WorkspaceSelectionDialog
+→ MainWindow uses WorkspaceSettingsDialog
+
+DEPENDENCY (Uses but doesn't own):
+→ PixelCanvas depends on Layer
+→ GifExporter depends on QVector<QImage>
+
+INHERITANCE:
+→ MainWindow inherits QMainWindow
+→ PixelCanvas inherits QWidget
+→ ColorPalette inherits QWidget
+→ AnimationTimeline inherits QWidget
+→ WorkspaceSelectionDialog inherits QDialog
+→ WorkspaceSettingsDialog inherits QDialog
+
+==================================================
+DATA FLOWS
+==================================================
+
+User Input → MainWindow → PixelCanvas
+          ↓
+    ColorPalette (color selection)
+          ↓
+        Layer (modify pixel data)
+
+Rendering: Layer → PixelCanvas → paintEvent() → screen
+
+Animation: Layer → AnimationTimeline → GifExporter → file
+
+Configuration: WorkspaceSelectionDialog/WorkspaceSettingsDialog → MainWindow
+
+==================================================
+SIGNAL/SLOT CONNECTIONS (Qt)
+==================================================
+
+ColorPalette Signals:
+→ colorSelected() → MainWindow::onColorSelected()
+→ transparentSelected() → MainWindow::onTransparentSelected()
+
+PixelCanvas Signals:
+→ pixelChanged() [propagated to UI updates]
+→ layerChanged() [propagated to UI updates]
+
+AnimationTimeline Signals:
+→ frameSelected(int) → MainWindow::onFrameSelected()
+→ frameAdded() [internal signal]
+→ frameRemoved(int) [internal signal]
+
+==================================================
+KEY DESIGN PATTERNS
+==================================================
+
+1. Model-View-Controller (MVC):
+   - Model: Layer (data), AnimationTimeline (data)
+   - View: MainWindow, PixelCanvas, ColorPalette, AnimationTimeline
+   - Controller: MainWindow (orchestrates interactions)
+
+2. Observer Pattern (Qt Signals/Slots):
+   - ColorPalette signals color changes
+   - PixelCanvas signals pixel/layer changes
+   - AnimationTimeline signals frame changes
+
+3. Strategy Pattern:
+   - PixelCanvas::Tool enum (Pencil, Eraser, FillBucket)
+   - Different drawing strategies based on selected tool
+
+4. Utility/Facade Pattern:
+   - GifExporter provides static export interface
+
+5. Dialog Pattern:
+   - WorkspaceSelectionDialog and WorkspaceSettingsDialog for configuration
